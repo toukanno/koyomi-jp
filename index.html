@@ -1,1 +1,152 @@
-<\!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>日本の年中行事・祝日カレンダーアプリ</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}h1{font-size:2.5rem;margin-bottom:.5rem}.sub{color:#94a3b8;margin-bottom:2rem}.badge{display:inline-block;padding:.4rem 1rem;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:999px;color:#38bdf8;font-size:.85rem;margin-bottom:1.5rem}.desc{max-width:400px;color:#94a3b8;line-height:1.8}.wip{margin-top:2rem;padding:1rem 2rem;background:rgba(255,255,255,.05);border-radius:8px;font-size:.85rem;color:#64748b}</style></head><body><div style="font-size:4rem;margin-bottom:1rem">🚧</div><h1>📅 日本の暦 日本の年中行事・祝日カレンダーアプリ</h1><p class="sub">koyomi-jp</p><div class="badge">開発中</div><p class="desc">このアプリは現在開発中です。もうすぐ遊べるようになります！</p><div class="wip">🛠 Under Construction — Coming Soon</div></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日本の暦</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Hiragino Mincho ProN','Yu Mincho',serif;background:#f5f0e8;color:#3a3020;min-height:100vh;padding:1.5rem}
+.container{max-width:650px;margin:0 auto}
+h1{text-align:center;font-size:2rem;color:#6b4226;margin-bottom:.2rem;letter-spacing:.3rem}
+.sub{text-align:center;color:#a08060;font-size:.85rem;margin-bottom:1.5rem;font-style:italic}
+.today-card{background:linear-gradient(135deg,#fff9f0,#f8f0e0);border:2px solid #d4c4a8;border-radius:16px;padding:1.5rem;margin-bottom:1rem;text-align:center;position:relative;overflow:hidden}
+.today-card::before{content:'';position:absolute;top:-50%;right:-50%;width:100%;height:100%;background:radial-gradient(circle,rgba(200,160,100,.08),transparent);pointer-events:none}
+.date-main{font-size:3rem;font-weight:700;color:#6b4226;line-height:1}
+.date-sub{font-size:1rem;color:#a08060;margin:.3rem 0}
+.wareki{font-size:1.2rem;color:#8b6914;margin-bottom:.5rem}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1rem}
+.info-item{background:#fff;border:1px solid #e8dcc8;border-radius:10px;padding:.8rem;text-align:center}
+.info-label{font-size:.72rem;color:#a08060;margin-bottom:.2rem}
+.info-value{font-size:1.1rem;font-weight:700;color:#6b4226}
+.info-desc{font-size:.75rem;color:#b09878;margin-top:.15rem}
+.section{background:#fff;border:1px solid #e8dcc8;border-radius:14px;padding:1.2rem;margin-bottom:1rem}
+.section h2{font-size:1rem;color:#8b6914;margin-bottom:.8rem;border-bottom:1px solid #f0e8d8;padding-bottom:.4rem}
+.sekki-list{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.sekki-item{padding:.5rem .7rem;border-radius:8px;font-size:.82rem;display:flex;justify-content:space-between;align-items:center}
+.sekki-item.current{background:#fff8e8;border:1px solid #e8d8b8;font-weight:700}
+.sekki-item .name{color:#6b4226}
+.sekki-item .date{color:#b09878;font-size:.75rem}
+.cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem}
+.cal-nav{background:none;border:1px solid #d4c4a8;border-radius:8px;padding:.3rem .7rem;cursor:pointer;font-family:inherit;color:#8b6914;font-size:.9rem;transition:all .3s}
+.cal-nav:hover{background:#f8f0e0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal-dow{font-size:.7rem;color:#a08060;padding:.3rem}
+.cal-dow:first-child{color:#c44}.cal-dow:last-child{color:#3476b0}
+.cal-day{font-size:.85rem;padding:.45rem .2rem;border-radius:6px;cursor:default;transition:background .2s}
+.cal-day.today{background:#6b4226;color:#fff;font-weight:700;border-radius:50%}
+.cal-day.sun{color:#c44}.cal-day.sat{color:#3476b0}
+.cal-day.holiday{color:#c44;font-weight:600}
+.cal-day.other{color:#ccc}
+.rokuyo-strip{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+.rokuyo-chip{padding:.2rem .6rem;border-radius:999px;font-size:.72rem;border:1px solid #e8dcc8}
+.rokuyo-chip.active{background:#6b4226;color:#fff;border-color:#6b4226}
+@media(max-width:500px){.info-grid{grid-template-columns:1fr}.sekki-list{grid-template-columns:1fr}h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>日本の暦</h1>
+  <p class="sub">伝統的な暦の情報</p>
+  <div class="today-card" id="todayCard"></div>
+  <div class="section" id="calSection"></div>
+  <div class="section"><h2>二十四節気（今年）</h2><div class="sekki-list" id="sekkiList"></div></div>
+</div>
+<script>
+const ROKUYO=['大安','赤口','先勝','友引','先負','仏滅'];
+const ROKUYO_DESC={大安:'万事に吉',赤口:'正午のみ吉',先勝:'午前中が吉',友引:'朝夕は吉',先負:'午後が吉',仏滅:'万事に凶'};
+const SEKKI_2026=[
+  {name:'小寒',date:'1/5'},{name:'大寒',date:'1/20'},{name:'立春',date:'2/4'},{name:'雨水',date:'2/18'},
+  {name:'啓蟄',date:'3/5'},{name:'春分',date:'3/20'},{name:'清明',date:'4/5'},{name:'穀雨',date:'4/20'},
+  {name:'立夏',date:'5/5'},{name:'小満',date:'5/21'},{name:'芒種',date:'6/5'},{name:'夏至',date:'6/21'},
+  {name:'小暑',date:'7/7'},{name:'大暑',date:'7/22'},{name:'立秋',date:'8/7'},{name:'処暑',date:'8/23'},
+  {name:'白露',date:'9/7'},{name:'秋分',date:'9/23'},{name:'寒露',date:'10/8'},{name:'霜降',date:'10/23'},
+  {name:'立冬',date:'11/7'},{name:'小雪',date:'11/22'},{name:'大雪',date:'12/7'},{name:'冬至',date:'12/22'}
+];
+const HOLIDAYS_2026={'1/1':'元日','1/12':'成人の日','2/11':'建国記念の日','2/23':'天皇誕生日','3/20':'春分の日','4/29':'昭和の日','5/3':'憲法記念日','5/4':'みどりの日','5/5':'こどもの日','7/20':'海の日','8/11':'山の日','9/21':'敬老の日','9/23':'秋分の日','10/12':'スポーツの日','11/3':'文化の日','11/23':'勤労感謝の日'};
+const DOW=['日','月','火','水','木','金','土'];
+const MONTHS_JP=['睦月','如月','弥生','卯月','皐月','水無月','文月','葉月','長月','神無月','霜月','師走'];
+
+function getRokuyo(y,m,d){return ROKUYO[(m+d)%6]}
+function getWareki(y){return `令和${y-2018}年`}
+function getCurrentSekki(now){
+  const y=now.getFullYear();
+  for(let i=SEKKI_2026.length-1;i>=0;i--){
+    const [sm,sd]=SEKKI_2026[i].date.split('/').map(Number);
+    if(now>=new Date(y,sm-1,sd))return SEKKI_2026[i];
+  }
+  return SEKKI_2026[SEKKI_2026.length-1];
+}
+
+let calYear,calMonth;
+const now=new Date();
+calYear=now.getFullYear();calMonth=now.getMonth();
+
+function renderToday(){
+  const d=now.getDate(),m=now.getMonth(),y=now.getFullYear(),dow=now.getDay();
+  const rokuyo=getRokuyo(y,m+1,d);
+  const sekki=getCurrentSekki(now);
+  const hKey=`${m+1}/${d}`;
+  const holiday=HOLIDAYS_2026[hKey]||'';
+  document.getElementById('todayCard').innerHTML=`
+    <div class="wareki">${getWareki(y)}</div>
+    <div class="date-main">${m+1}月${d}日</div>
+    <div class="date-sub">${DOW[dow]}曜日 ・ ${MONTHS_JP[m]}</div>
+    ${holiday?`<div style="color:#c44;font-weight:700;margin-top:.3rem">${holiday}</div>`:''}
+    <div class="info-grid">
+      <div class="info-item"><div class="info-label">六曜</div><div class="info-value">${rokuyo}</div><div class="info-desc">${ROKUYO_DESC[rokuyo]}</div></div>
+      <div class="info-item"><div class="info-label">二十四節気</div><div class="info-value">${sekki.name}</div><div class="info-desc">${sekki.date}〜</div></div>
+    </div>
+  `;
+}
+
+function renderCalendar(){
+  const first=new Date(calYear,calMonth,1);
+  const last=new Date(calYear,calMonth+1,0);
+  const startDow=first.getDay();
+  const days=last.getDate();
+  const todayD=now.getDate(),todayM=now.getMonth(),todayY=now.getFullYear();
+  let html=`<div class="cal-header">
+    <button class="cal-nav" onclick="navCal(-1)">&larr; 前月</button>
+    <span style="font-weight:700;color:#6b4226">${calYear}年${calMonth+1}月（${MONTHS_JP[calMonth]}）</span>
+    <button class="cal-nav" onclick="navCal(1)">次月 &rarr;</button>
+  </div><div class="cal-grid">`;
+  DOW.forEach((d,i)=>{html+=`<div class="cal-dow${i===0?' sun':''}${i===6?' sat':''}">${d}</div>`});
+  const prevLast=new Date(calYear,calMonth,0).getDate();
+  for(let i=startDow-1;i>=0;i--)html+=`<div class="cal-day other">${prevLast-i}</div>`;
+  for(let d=1;d<=days;d++){
+    const dow=(startDow+d-1)%7;
+    const hKey=`${calMonth+1}/${d}`;
+    const isHoliday=!!HOLIDAYS_2026[hKey];
+    const isToday=d===todayD&&calMonth===todayM&&calYear===todayY;
+    const cls=['cal-day'];
+    if(isToday)cls.push('today');
+    else if(isHoliday||dow===0)cls.push('sun');
+    else if(dow===6)cls.push('sat');
+    if(isHoliday)cls.push('holiday');
+    html+=`<div class="${cls.join(' ')}" title="${HOLIDAYS_2026[hKey]||''} ${getRokuyo(calYear,calMonth+1,d)}">${d}</div>`;
+  }
+  const remaining=7-((startDow+days)%7);
+  if(remaining<7)for(let i=1;i<=remaining;i++)html+=`<div class="cal-day other">${i}</div>`;
+  html+=`</div>`;
+  document.getElementById('calSection').innerHTML=html;
+}
+
+function navCal(dir){
+  calMonth+=dir;
+  if(calMonth<0){calMonth=11;calYear--}
+  if(calMonth>11){calMonth=0;calYear++}
+  renderCalendar();
+}
+
+function renderSekki(){
+  const cur=getCurrentSekki(now);
+  document.getElementById('sekkiList').innerHTML=SEKKI_2026.map(s=>
+    `<div class="sekki-item${s.name===cur.name?' current':''}"><span class="name">${s.name}</span><span class="date">${s.date}</span></div>`
+  ).join('');
+}
+
+renderToday();renderCalendar();renderSekki();
+</script>
+</body>
+</html>
