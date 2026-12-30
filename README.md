@@ -19,3 +19,11 @@ open index.html
 
 - ブラウザだけで完結する日本の暦アプリ
 - データはlocalStorageに保存（該当する場合）
+
+## デモ
+
+https://toukanno.github.io/koyomi-jp/
+
+## ライセンス
+
+[MIT License](LICENSE)
